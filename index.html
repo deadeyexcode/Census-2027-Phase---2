@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>परिवार अनुसूची अभ्यास फ़ॉर्म (अनौपचारिक)</title>
-<meta name="claude:search" content="जनगणना की परिवार अनुसूची जैसे प्रश्नों वाला अनौपचारिक हिंदी अभ्यास फ़ॉर्म। उत्तर ड्रॉपडाउन से चुने जाते हैं, कोई डेटा भेजा या सहेजा नहीं जाता।">
+<meta name="claude:search" content="जनगणना की परिवार अनुसूची जैसे प्रश्नों वाला अनौपचारिक हिंदी अभ्यास फ़ॉर्म। उत्तर ड्रॉपडाउन से चुने जाते हैं, काल्पनिक अभ्यास डेटा हर उपयोगकर्ता के लिए निजी रूप से सहेजा जाता है।">
 <style>
 :root{--bg:#f3f6fb;--card:#fff;--ink:#172447;--line:#b9c8e6;--head:#dcebfa;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1628;--card:#18213a;--ink:#e6ecfa;--line:#3a4a70;--head:#22335a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0f1628;--card:#18213a;--ink:#e6ecfa;--line:#3a4a70;--head:#22335a;color-scheme:dark}
-*{box-sizing:border-box}[hidden]{display:none!important}:disabled{opacity:.4}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Devanagari",sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}:disabled{opacity:.6}#nav{grid-template-columns:1fr 1fr;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:2}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans Devanagari",sans-serif}
 main{max-width:760px;margin:auto;padding:14px}h1{font-size:1.4rem;margin:8px 0}
 .warn{border:2px solid #c2410c;border-radius:6px;padding:8px 12px;font-weight:700}
 details{background:var(--card);border:1px solid var(--line);margin:10px 0}summary{background:var(--head);padding:10px;font-weight:700;cursor:pointer}
@@ -18,34 +18,111 @@ input,select,button{font:inherit;color:var(--ink);background:var(--card);border:
 button{margin:6px 0;font-weight:700;cursor:pointer}
 </style></head><body><main>
 <h1>परिवार अनुसूची: अभ्यास फ़ॉर्म</h1>
-<p class="warn">यह सरकारी जनगणना फ़ॉर्म नहीं है, केवल अभ्यास के लिए है। असली पहचान संख्या या निजी जानकारी न भरें। यहाँ से कुछ भी भेजा या सहेजा नहीं जाता।</p>
+<p class="warn">यह सरकारी जनगणना फ़ॉर्म नहीं है, केवल अभ्यास के लिए है। उत्तर ऑनलाइन सहेजे जाते हैं, इसलिए असली परिवारों की जानकारी न भरें, काल्पनिक डेटा ही भरें।</p>
+<p id="st" role="status">लोड हो रहा है…</p>
+<label>सहेजी गई एंट्री<select id="list"></select></label>
 <div id="f"></div>
 <button type="button" id="add">+ सदस्य जोड़ें</button>
+<p id="msg" role="status"></p>
+<button type="button" id="open">प्रश्न 7–40 खोलें</button>
+<button type="button" id="done">जाँचें: क्या बाकी है</button>
+<button type="button" id="keep">अभी सेव करें</button>
+<button type="button" id="final" hidden style="background:#15803d;color:#fff">फ़ाइनल सबमिट और सेव करें</button>
+<button type="button" id="drop">यह एंट्री मिटाएँ</button>
 </main>
 <script>
 const Y='हाँ;नहीं',R='हिन्दू;मुस्लिम;ईसाई;सिख;बौद्ध;जैन;अन्य',P='भारत में;भारत के बाहर',N='0;1;2;3;4;5;6;7;8;9;10 या अधिक',D='देखने में;सुनने में;बोलने में;चलने-फिरने में;बौद्धिक निःशक्तता;मानसिक रोग;तेजाब हमले के कारण;पुराने तंत्रिका रोग के कारण;रक्त विकार के कारण';
 const place=q=>[q+' (क) राज्य~भारत में',q+' (ख) ज़िला~भारत में',q+' (ग) गाँव/नगर~भारत में',q+' देश का नाम~भारत के बाहर'];
-const parent=(n,w)=>[n+'. '+w+': परिवार में क्रम संख्या (यदि सदस्य हैं)',w+' का नाम',w+' की जन्म तिथि#date',w+' का धर्म|'+R,w+' का जन्म स्थान|'+P,...place(n+'.')];
-const house=['राज्य=बिहार','ज़िला=अरवल','उप-ज़िला=कुर्था','गाँव/नगर=खेमकरण सराय','वार्ड=0000','गणना ब्लॉक कोड','उप-गणना ब्लॉक कोड=0000','भवन संख्या','जनगणना मकान संख्या','परिवार क्रमांक','परिवार का प्रकार','मकान संख्या','मोहल्ला/बस्ती','संस्थागत परिवार का विवरण (यदि लागू)'];
+const parent=(n,w)=>[n+'. क्या '+w+' इस परिवार के सदस्य हैं?|'+Y,n+'. '+w+' की क्रम संख्या|-',w+' का नाम',w+' की जन्म तिथि#date',w+' का धर्म|'+R,w+' का जन्म स्थान|'+P,...place(n+'.')];
+const house=['कुल सदस्यों की संख्या#number','राज्य=बिहार','ज़िला=अरवल','उप-ज़िला=कुर्था','गाँव/नगर=खेमकरण सराय','वार्ड=0000','गणना ब्लॉक कोड','उप-गणना ब्लॉक कोड=0000','भवन संख्या','जनगणना मकान संख्या','परिवार क्रमांक','परिवार का प्रकार','मकान संख्या','मोहल्ला/बस्ती','संस्थागत परिवार का विवरण (यदि लागू)'];
 const S={
 'पहचान (प्रश्न 1–10)':['1. व्यक्ति का नाम','2. मुखिया से संबंध|01 मुखिया;02 पति/पत्नी;03 बेटा/बेटी;04 बहू (बेटे की पत्नी);05 दामाद (बेटी का पति);06 पोता/पोती;07 नाती/नातिन;08 पोते की पत्नी;09 पोती का पति;10 नाती की पत्नी;11 नातिन का पति;12 माता-पिता;13 भाई/बहन;14 भाई की पत्नी;15 बहन का पति;16 भतीजा/भतीजी;17 भांजा/भांजी;18 दादा-दादी;19 नाना-नानी;20 पति के पिता/पति की माता;21 पति का भाई/पति की बहन;22 पत्नी के पिता/पत्नी की माता;23 पत्नी का भाई/पत्नी की बहन;24 पिता का भाई/पिता की बहन;25 चाची/ताई;26 फूफा;27 मामा/मौसी;28 मामी;29 मौसा;30 अन्य रिश्तेदार;31 घरेलू नौकर;32 अन्य गैर-संबंधित व्यक्ति/आगंतुक/मेहमान','3. लिंग|पुरुष;स्त्री;ट्रांसजेंडर व्यक्ति','4(क). जन्म तिथि#date','4(ख). आयु (पूर्ण वर्षों में)#number','5. वैवाहिक स्थिति|अविवाहित;वर्तमान में विवाहित;विधवा/विधुर;संबंध विच्छेदित;तलाकशुदा','6. विवाह के समय आयु#number','7. पति/पत्नी का नाम','7. पति/पत्नी की क्रम संख्या#number','8. राष्ट्रीयता|भारतीय;अन्य','8. अन्य हो तो देश का नाम','9. धर्म|'+R,'9. अन्य धर्म का नाम','10(क). अनुसूचित जाति?|'+Y,'SC जाति का नाम','SC जाति का कोड','10(ख). अनुसूचित जनजाति?|'+Y,'ST जनजाति का नाम','ST जनजाति का कोड','10(ग). जाति का विकल्प|जाति का नाम लिखूँगा;नाम नहीं बताना चाहते;कोई जाति नहीं','जाति का नाम'],
 'माता-पिता (11–12)':[...parent(11,'पिता'),...parent(12,'माता')],
 'निःशक्तता और भाषा (13–14)':['13(क). कोई निःशक्तता?|'+Y,'13(ख). निःशक्तता 1|'+D,'निःशक्तता 2|'+D,'निःशक्तता 3|'+D,'14(क). मातृभाषा','14(ख). अन्य भाषा 1','14(ग). अन्य भाषा 2'],
 'शिक्षा (15–17)':['15(क). साक्षरता (7 वर्ष या अधिक)|साक्षर;निरक्षर','15(ख). डिजिटल साक्षर?|'+Y,'16. शिक्षा ग्रहण की स्थिति|स्कूल;कॉलेज;व्यावसायिक संस्थान;पेशेवर;निःशक्तजनों के लिए विशेष संस्थान;साक्षरता केंद्र;अन्य संस्थान;नहीं पढ़ते: पहले पढ़े हैं;कभी शिक्षा ग्रहण नहीं की','17(क). उच्चतम स्तर|पूर्व-प्राथमिक;कक्षा 1 से 12;आईटीआई;डिप्लोमा/प्रमाण पत्र;स्नातक/पूर्व-स्नातक;स्नातकोत्तर डिप्लोमा;स्नातकोत्तर/परास्नातक;एम.फिल;डॉक्टरेट एवं उच्च','17(क). कक्षा (1–12)#number','17(ख). संकाय/विषय|कला/सामाजिक विज्ञान;विज्ञान;वाणिज्य;अभियांत्रिकी एवं प्रौद्योगिकी;सूचना प्रौद्योगिकी एवं कंप्यूटर;भाषा;चिकित्सा विज्ञान;शिक्षा;प्रबंधन;विधि;कृषि एवं संबंधित;अन्य'],
 'कामकाज (18–25)':['18. पिछले वर्ष काम|1 दीर्घकालिक कर्मी (6 माह या अधिक);2 अल्पकालिक कर्मी (3 से 6 माह से कम);6 अर्ध-अल्पकालिक कर्मी (3 माह से कम);4 गैर कर्मी','19. आर्थिक कार्यकलाप|1 काश्तकार;2 खेतिहर मजदूर;3 पारिवारिक उद्योग कर्मी;4 बागान, पशुपालन, वानिकी, मत्स्य पालन, शिकार आदि;5 विनिर्माण;6 निर्माण;7 सेवा;8 अन्य','20. व्यवसाय','21. उद्योग, व्यापार या सेवा का स्वरूप','22. कर्मी का वर्ग|1 नियोक्ता (मालिक);2 कर्मचारी;3 एकल कर्मी;4 पारिवारिक कर्मी','23. गैर-आर्थिक कार्यकलाप|1 विद्यार्थी;2 गृह कार्य;3 आश्रित;4 पेंशनभोगी;5 किराया प्राप्तकर्ता;6 अन्य','24. काम की तलाश / उपलब्धता|हाँ (1): पूर्णकालिक कार्य;हाँ (1): अंशकालिक कार्य;नहीं (2)','25(क). एकतरफा दूरी (कि.मी.)#number','25(क). यात्रा समय (घंटे:मिनट)','25(ख). यात्रा का साधन|पैदल;साइकिल;मोपेड/स्कूटर/मोटर साइकिल;कार/जीप/वैन;टेम्पो/ऑटोरिक्शा/टैक्सी;बस;ट्रेन/मेट्रो;जल परिवहन;अन्य साधन;यात्रा नहीं'],
-'स्थान और प्रवास (26–30)':['26. जन्म स्थान (गाँव/नगर से बाहर जन्मे)|'+P,...place('26.'),'27(क). पूर्व निवास|'+P,...place('27(क).'),'27(ख). पूर्व स्थान की स्थिति|ग्रामीण;नगरीय','28. स्थान परिवर्तन का कारण|कामकाज/रोजगार;व्यापार;शिक्षा;विवाह;जन्म के पश्चात;परिवार के साथ;प्राकृतिक आपदाएँ;कोई अन्य','29. इस गाँव/नगर में निवास (वर्ष)#number','30. स्थायी पता|वर्तमान पते के समान;मुखिया के समान;'+P,...place('30.'),'30. (घ) मकान संख्या एवं मोहल्ला~भारत में'],
+'स्थान और प्रवास (26–30)':['26. जन्म स्थान|इसी गाँव/नगर में;'+P,...place('26.'),'27(क). पूर्व निवास|लागू नहीं;'+P,...place('27(क).'),'27(ख). पूर्व स्थान की स्थिति|ग्रामीण;नगरीय','28. स्थान परिवर्तन का कारण|कामकाज/रोजगार;व्यापार;शिक्षा;विवाह;जन्म के पश्चात;परिवार के साथ;प्राकृतिक आपदाएँ;कोई अन्य','29. इस गाँव/नगर में निवास (वर्ष)#number','30. स्थायी पता|वर्तमान पते के समान;मुखिया के समान;'+P,...place('30.'),'30. (घ) मकान संख्या एवं मोहल्ला~भारत में'],
 'बच्चे (31–33)':['31. जीवित बच्चे: पुत्री|'+N,'31. जीवित बच्चे: पुत्र|'+N,'32. कुल जीवित जन्मे: पुत्री|'+N,'32. कुल जीवित जन्मे: पुत्र|'+N,'33. पिछले वर्ष जन्मे: पुत्री|'+N,'33. पिछले वर्ष जन्मे: पुत्र|'+N],
 'अन्य (34–40)':['34. कोविड-19 टीकाकरण?|'+Y,'34. टीकाकरण का स्थान|'+P,'34. राज्य/देश और ज़िला','35. बैंक खातों की संख्या|'+N,'36. मोबाइल नंबर उपलब्ध?|'+Y,'37. आधार उपलब्ध?|'+Y,'38. वोटर आईडी उपलब्ध?|'+Y,'39. भारतीय पासपोर्ट उपलब्ध?|'+Y,'40. ड्राइविंग लाइसेंस उपलब्ध?|'+Y]};
 const field=s=>{const[b,w]=s.split('~'),[c,o]=b.split('|'),[a,v='']=c.split('='),[l,t='text']=a.split('#');return '<label'+(w?' data-if="'+w+'" hidden':'')+'>'+l+(o?'<select><option value="">चुनें</option>'+o.split(';').map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="'+t+'" value="'+v+'" autocomplete="off">')+'</label>'};
 const box=(t,a,open)=>'<details'+(open?' open':'')+'><summary>'+t+'</summary><div class="g">'+a.map(field).join('')+'</div></details>';
-const f=document.getElementById('f');let n=0;
-const member=()=>{n++;f.insertAdjacentHTML('beforeend','<h2>सदस्य '+n+'</h2>'+Object.entries(S).map(([t,a],i)=>box(t,a,!i)).join(''))};
+const f=document.getElementById('f');let open=false;
+const member=()=>{const[[,id],...rest]=Object.entries(S),i=id.findIndex(s=>s.startsWith('7.'));document.getElementById('m').insertAdjacentHTML('beforeend','<section><h2></h2>'+box('प्रश्न 1–6',id.slice(0,i),true)+'<div class="rest" hidden>'+box('प्रश्न 7–10',id.slice(i),true)+rest.map(([t,a])=>box(t,a)).join('')+'</div><button type="button" class="del">सदस्य हटाएँ</button></section>')};
 const rules=g=>{const q=p=>{const l=[...g.children].find(l=>l.textContent.startsWith(p));return l&&l.lastElementChild},v=p=>q(p)?q(p).value:'',set=(p,on,hide)=>{const c=q(p);if(!c)return;c.disabled=!on;if(!on)c.value='';if(hide)c.parentElement.hidden=!on};
-const sc=v('10(क)');set('SC जाति का नाम',sc==='हाँ',1);set('SC जाति का कोड',sc==='हाँ',1);set('10(ख)',sc==='नहीं');const st=v('10(ख)');set('ST जनजाति का नाम',st==='हाँ',1);set('ST जनजाति का कोड',st==='हाँ',1);set('10(ग)',sc==='नहीं'&&st==='नहीं');set('जाति का नाम',v('10(ग)')==='जाति का नाम लिखूँगा',1);
+set('6.',v('5.')!=='अविवाहित');const sc=v('10(क)');set('SC जाति का नाम',sc==='हाँ',1);set('SC जाति का कोड',sc==='हाँ',1);set('10(ख)',sc==='नहीं');const st=v('10(ख)');set('ST जनजाति का नाम',st==='हाँ',1);set('ST जनजाति का कोड',st==='हाँ',1);set('10(ग)',sc==='नहीं'&&st==='नहीं');set('जाति का नाम',v('10(ग)')==='जाति का नाम लिखूँगा',1);
 const d=v('13(क)')==='हाँ';['13(ख)','निःशक्तता 2','निःशक्तता 3'].forEach(p=>set(p,d));set('15(ख)',v('15(क)')==='साक्षर');
 const w=v('18.')[0];set('19.',w==='1'||w==='2'||w==='6');const a=v('19.')[0]>='3';['20.','21.','22.'].forEach(p=>set(p,a));['23.','24.'].forEach(p=>set(p,w==='2'||w==='6'||w==='4'))};
 const all=()=>f.querySelectorAll('.g').forEach(rules);
-f.onchange=e=>{if(e.target.tagName!=='SELECT')return;let x=e.target.parentElement.nextElementSibling;while(x&&x.dataset.if){x.hidden=x.dataset.if!==e.target.value;x=x.nextElementSibling}rules(e.target.parentElement.parentElement)};
-f.innerHTML=box('मकान और लोकेशन विवरण',house,true);member();
-all();document.getElementById('add').onclick=()=>{member();all()};
+f.innerHTML=box('मकान और लोकेशन विवरण',house,true)+'<div id="nav" class="g" hidden><label>सदस्य चुनें<select id="who"></select></label><label>भाग<select id="part"><option value="1">प्रश्न 1–6</option><option value="2">प्रश्न 7–40</option></select></label></div><div id="m"></div>';
+const $=id=>document.getElementById(id),m=$('m'),who=$('who'),part=$('part'),msg=$('msg'),total=f.querySelector('input');let cur=null;total.min=1;total.max=30;
+const get=(s,p)=>[...s.querySelectorAll('label')].find(l=>l.textContent.startsWith(p)).lastElementChild;
+const cond=c=>{let x=c.parentElement.nextElementSibling;while(x&&x.dataset.if){x.hidden=x.dataset.if!==c.value;x=x.nextElementSibling}};
+const copy=(d,v)=>{if(v){d.value=v;d.disabled=true;d.auto=1}else if(d.auto){d.value='';d.disabled=false;d.auto=0}};
+const link=()=>{const a=[...m.children];a.forEach(s=>[[11,'पिता','स्त्री'],[12,'माता','पुरुष']].forEach(([n,w,skip])=>{
+const sel=get(s,n+'. '+w+' की क्रम');sel.disabled=get(s,n+'. क्या '+w).value!=='हाँ';if(sel.disabled)sel.ref=null;
+sel.length=1;a.forEach((o,i)=>{if(o!==s&&get(o,'3.').value!==skip)sel.add(new Option((i+1)+' – '+get(o,'1.').value,i+1))});
+sel.value=a.includes(sel.ref)?a.indexOf(sel.ref)+1:'';const r=sel.value?sel.ref:null,from=p=>r?get(r,p).value:'';
+copy(get(s,w+' का नाम'),from('1.'));copy(get(s,w+' की जन्म'),from('4(क)'));copy(get(s,w+' का धर्म'),from('9. धर्म'));
+const bp=get(s,w+' का जन्म स्थान'),born=from('26. जन्म'),here=born.startsWith('इसी');copy(bp,here?'भारत में':born);cond(bp);
+[['(क)','राज्य'],['(ख)','ज़िला'],['(ग)','गाँव'],['देश']].forEach(([k,h])=>copy(get(s,n+'. '+k),here?(h?get(f,h).value:''):from('26. '+k)))}))};
+const missing=()=>{if(!m.children.length)return ['पहले कुल सदस्यों की संख्या लिखें।'];for(const[i,s]of [...m.children].entries()){for(const l of s.querySelector('.g').children){const c=l.lastElementChild;if(['1.','2.','3.','4(ख)','5.','6.'].some(p=>l.textContent.startsWith(p))&&!c.disabled&&!c.value.trim())return ['सदस्य '+(i+1)+' में बाकी है: '+l.firstChild.textContent,s]}}return null};
+const sync=()=>{const a=[...m.children];total.value=a.length||'';const x=missing();if(open&&x){open=false;msg.textContent=x[0]}link();
+if(!a.includes(cur))cur=a[0]||null;$('nav').hidden=!a.length;who.length=0;
+part.options[1].disabled=!open;if(!open)part.value='1';
+a.forEach((s,i)=>{const t='सदस्य '+(i+1),name=get(s,'1.').value;s.querySelector('h2').textContent=t;who.add(new Option(t+(name?' – '+name:''),i));s.hidden=s!==cur;s.children[1].hidden=part.value!=='1';s.querySelector('.rest').hidden=part.value!=='2'});
+who.value=a.indexOf(cur);$('open').hidden=open};
+const add=()=>{member();cur=m.lastElementChild;part.value='1';all();sync()};
+f.onchange=e=>{const t=e.target;if(t===total){const k=Math.min(30,Math.floor(+t.value)||0);msg.textContent=k<m.children.length?'सदस्य घटाने के लिए उस सदस्य का हटाएँ बटन दबाएँ।':'';while(m.children.length<k)member();all()}else if(t===who)cur=m.children[t.value];
+else if(t!==part&&t.tagName==='SELECT'){if(/^1[12]\. .*की क्रम/.test(t.parentElement.textContent))t.ref=m.children[t.value-1]||null;cond(t);rules(t.parentElement.parentElement)}sync()};
+f.onclick=e=>{const b=e.target;if(!b.classList.contains('del'))return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='पक्का हटाएँ? दोबारा दबाएँ';setTimeout(()=>{delete b.dataset.sure;b.textContent='सदस्य हटाएँ'},4000);return}b.parentElement.remove();sync()};
+$('add').onclick=add;
+$('open').onclick=()=>{const x=missing();open=!x;msg.textContent=x?x[0]:'';if(x&&x[1])cur=x[1];part.value=x?'1':'2';part.options[1].disabled=!open;sync();$('nav').scrollIntoView()};
+
+const st=$('st'),list=$('list');
+const OPT=['4(क)','SC जाति का कोड','ST जनजाति का कोड','निःशक्तता 2','निःशक्तता 3','14(ख)','14(ग)','7. पति/पत्नी की','पिता की जन्म','माता की जन्म','संस्थागत'];
+let hid,done=false,store,saved={},timer,chain=Promise.resolve();
+const val=(s,p)=>[...s.querySelectorAll('label')].find(l=>l.textContent.startsWith(p))?.lastElementChild.value||'';
+const on=(s,p,x)=>{const c=get(s,p);c.disabled=!x;if(!x)c.value=''};
+const extra=()=>[...m.children].forEach(s=>{const married=!['','अविवाहित'].includes(val(s,'5.')),fem=val(s,'3.')==='स्त्री',lv=val(s,'17(क). उच्चतम');
+on(s,'7. पति/पत्नी का',married);on(s,'7. पति/पत्नी की',married);
+on(s,'8. अन्य',val(s,'8. राष्ट्रीयता')==='अन्य');on(s,'9. अन्य',val(s,'9. धर्म')==='अन्य');
+on(s,'17(क). कक्षा',lv==='कक्षा 1 से 12');on(s,'17(ख)',!['','पूर्व-प्राथमिक','कक्षा 1 से 12'].includes(lv)||+val(s,'17(क). कक्षा')>=11);
+['25(क). एक','25(क). यात्रा','25(ख)'].forEach(p=>on(s,p,val(s,'19.')[0]>='4'));
+['27(ख)','28.','29.'].forEach(p=>on(s,p,val(s,'27(क). पूर्व')!=='लागू नहीं'));
+['31. जीवित बच्चे: पुत्री','31. जीवित बच्चे: पुत्र','32. कुल जीवित जन्मे: पुत्री','32. कुल जीवित जन्मे: पुत्र'].forEach(p=>on(s,p,fem&&married));
+['33. पिछले वर्ष जन्मे: पुत्री','33. पिछले वर्ष जन्मे: पुत्र'].forEach(p=>on(s,p,fem&&val(s,'5.')==='वर्तमान में विवाहित'));
+['34. टीकाकरण','34. राज्य'].forEach(p=>on(s,p,val(s,'34. कोविड')==='हाँ'))});
+const gaps=root=>[...root.querySelectorAll('label')].filter(l=>{const c=l.lastElementChild;return !l.hidden&&!c.disabled&&!c.value.trim()&&!OPT.some(p=>l.textContent.startsWith(p))});
+const ctr=e=>[...e.querySelectorAll('input,select')];
+const hbox=()=>f.querySelector('.g');
+const listing=()=>{const e=Object.entries(saved);list.replaceChildren(new Option('+ नया परिवार',''),...e.map(([k,d],i)=>new Option((i+1)+'. '+d.title+(d.done?' ✓':' (अधूरी)'),k)));list.value=saved[hid]?hid:'';if(store)st.textContent='पूरी एंट्री: '+e.filter(x=>x[1].done).length+(store.online?' (ऑनलाइन सहेजी)':' (केवल इस डिवाइस पर)')};
+const save=()=>{clearTimeout(timer);timer=0;if(!store||!m.children.length)return;const id=hid,d={title:(val(m.children[0],'1.')||'परिवार')+' · '+m.children.length+' सदस्य',done,h:ctr(hbox()).map(c=>c.value),m:[...m.children].map(s=>({v:ctr(s).map(c=>c.value)}))};saved[id]=d;listing();chain=chain.then(()=>store.set(id,d)).then(x=>x!==false,()=>{st.textContent='सहेजा नहीं जा सका। इंटरनेट जाँचें और दोबारा प्रयास करें।';return false});return chain};
+const complete=()=>m.children.length>0&&!gaps(hbox()).length&&[...m.children].every(s=>!gaps(s).length);
+const ready=()=>{$('final').hidden=!complete()};
+$('keep').onclick=async()=>{msg.textContent=await save()?'सेव हो गया।':'सेव नहीं हुआ। पहले कम से कम एक सदस्य जोड़ें और इंटरनेट जाँचें।'};
+$('final').onclick=async()=>{extra();if(!complete()){ready();return}done=true;msg.textContent=await save()?'फ़ाइनल सबमिट हो गया और सेव हो गया।':'सेव नहीं हुआ, दोबारा दबाएँ।'};
+const changed=()=>{done=false;extra();ready();clearTimeout(timer);timer=setTimeout(save,1200)};
+const load=k=>{const d=saved[k];hid=d?k:'h'+Date.now();done=!!d?.done;open=false;cur=null;part.value='1';msg.textContent='';
+ctr(hbox()).forEach((c,i)=>c.value=d?d.h[i]:c.getAttribute('value')||'');
+m.replaceChildren();d?.m.forEach(()=>member());
+d?.m.forEach((x,i)=>ctr(m.children[i]).forEach((c,j)=>{const v=x.v[j];if(c.parentElement.textContent.match(/^1[12]\. .*की क्रम/))c.ref=m.children[v-1]||null;else{c.value=v;if(c.tagName==='SELECT')cond(c)}}));
+all();m.querySelectorAll('.g').forEach(rules);link();extra();open=!!d&&!missing();sync();extra();listing();ready()};
+f.addEventListener('change',e=>{if(e.target.id!=='who'&&e.target.id!=='part')changed();else extra()});
+f.addEventListener('click',e=>{if(e.target.classList.contains('del')&&!e.target.isConnected)changed()});
+$('add').addEventListener('click',changed);$('open').addEventListener('click',extra);
+list.onchange=()=>{const k=list.value;if(timer)save();load(k)};
+$('done').onclick=()=>{extra();const h=gaps(hbox());let bad;[...m.children].some((s,i)=>{const g=gaps(s);if(g.length)bad={s,i,g};return g.length});
+if(m.children.length&&!h.length&&!bad)msg.textContent=done?'यह एंट्री सबमिट हो चुकी है।':'सब भर गया है, अब फ़ाइनल सबमिट दबाएँ।';
+else if(h.length)msg.textContent='त्रुटि: मकान विवरण में बाकी: '+h[0].firstChild.textContent;
+else if(!bad)msg.textContent='त्रुटि: कोई सदस्य नहीं जोड़ा गया।';
+else{const l=bad.g[0];msg.textContent='त्रुटि: सदस्य '+(bad.i+1)+' में '+bad.g.length+' प्रश्न बाकी, पहला: '+l.firstChild.textContent;const later=!!l.closest('.rest');open=!missing();cur=bad.s;part.value=later&&open?'2':'1';sync();extra();l.closest('details').open=true;l.scrollIntoView({block:'center'})}
+save()};
+$('drop').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='पक्का मिटाएँ? दोबारा दबाएँ';setTimeout(()=>{delete b.dataset.sure;b.textContent='यह एंट्री मिटाएँ'},4000);return}const id=hid;clearTimeout(timer);timer=0;delete saved[id];if(store)chain=chain.then(()=>store.del(id)).catch(()=>{st.textContent='मिटाया नहीं जा सका।'});load('')};
+const local={read(){try{return JSON.parse(localStorage.getItem('hh'))||{}}catch{return{}}},write(){try{localStorage.setItem('hh',JSON.stringify(saved))}catch{st.textContent='इस डिवाइस पर सहेजा नहीं जा सका।';return false}}};
+(async()=>{f.inert=true;let failed=false;
+try{const db=await window.claude?.use('db'),u=await window.claude?.use('user');
+if(db&&u){const col=db.collection('data/users/'+await u.id());(await col.get()).docs.forEach(x=>saved[x.id]=x.data());store={online:true,set:(k,d)=>col.doc(k).set(d),del:k=>col.doc(k).delete()}}
+else{saved=local.read();store={set:()=>local.write(),del:()=>{local.write()}}}}
+catch{failed=true}
+f.inert=false;load(Object.keys(saved).pop()||'');if(failed)st.textContent='सहेजी एंट्री लोड नहीं हुई, इसलिए अभी कुछ सहेजा नहीं जाएगा। पेज दोबारा खोलें।'})();
 </script></body></html>
