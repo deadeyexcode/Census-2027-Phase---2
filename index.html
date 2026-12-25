@@ -109,6 +109,8 @@ d?.m.forEach((x,i)=>ctr(m.children[i]).forEach((c,j)=>{const v=x.v[j];if(c.paren
 all();m.querySelectorAll('.g').forEach(rules);link();extra();open=!!d&&!missing();sync();extra();listing();ready()};
 f.addEventListener('change',e=>{if(e.target.id!=='who'&&e.target.id!=='part')changed();else extra()});
 f.addEventListener('click',e=>{if(e.target.classList.contains('del')&&!e.target.isConnected)changed()});
+const age=e=>{const c=e.target,l=c.parentElement;if(c.type!=='date'||!c.value||!l.textContent.startsWith('4(क)'))return;const[y,mo,d]=c.value.split('-').map(Number),t=new Date(),md=t.getMonth()+1-mo,a=t.getFullYear()-y-(md<0||(md===0&&t.getDate()<d)?1:0);get(l.parentElement,'4(ख)').value=a>=0&&a<130?a:''};
+f.addEventListener('input',age,true);f.addEventListener('change',age,true);
 $('add').addEventListener('click',changed);$('open').addEventListener('click',extra);
 list.onchange=()=>{const k=list.value;if(timer)save();load(k)};
 $('done').onclick=()=>{extra();const h=gaps(hbox());let bad;[...m.children].some((s,i)=>{const g=gaps(s);if(g.length)bad={s,i,g};return g.length});
