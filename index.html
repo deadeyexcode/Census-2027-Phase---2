@@ -4069,6 +4069,209 @@ Sections:
         q17bWrap.classList.toggle("hidden", !showQ17b);
       }
 
+      /* Restored Helper Functions for Screen 7 (Q7-Q40) */
+      function updateEconomicVisibility() {
+        const worked = getRadio("q18Worked");
+        const q18Code = getQ18Code();
+        const q19Cat = document.getElementById("q19CategorySelect").value;
+
+        document.getElementById("q18WorkerTypeWrap").classList.toggle("hidden", worked !== "हाँ");
+        document.getElementById("q18NonWorkerNote").classList.toggle("hidden", worked !== "नहीं");
+        document.getElementById("q19Card").classList.toggle("hidden", !(worked === "हाँ" && ["1", "2", "3"].includes(q18Code)));
+
+        const q24Seeking = getRadio("q24Seeking");
+        document.getElementById("q24SubWrap").classList.toggle("hidden", q24Seeking !== "हाँ");
+
+        const showQ25 = ["4", "5", "6", "7", "8"].includes(q19Cat);
+        document.getElementById("q25NotApplicableNote").classList.toggle("hidden", showQ25);
+        document.getElementById("q25FieldsWrap").classList.toggle("hidden", !showQ25);
+      }
+
+      function updateMigrationVisibility() {
+        const q26Out = document.getElementById("q26OutsideVillage").checked;
+        document.getElementById("q26DetailsWrap").classList.toggle("hidden", !q26Out);
+        document.getElementById("q26IndiaWrap").classList.toggle("hidden", getRadio("q26BirthPlace") !== "भारत में");
+
+        const q27Mig = document.getElementById("q27Migrated").checked;
+        document.getElementById("q27DetailsWrap").classList.toggle("hidden", !q27Mig);
+        document.getElementById("q27aIndiaWrap").classList.toggle("hidden", getRadio("q27aPlace") !== "भारत में");
+
+        const q30Same = document.getElementById("q30SameAsCurrent").checked;
+        const q30Out = document.getElementById("q30OutsideIndia").checked;
+        document.getElementById("q30DetailsWrap").classList.toggle("hidden", q30Same);
+        document.getElementById("q30IndiaWrap").classList.toggle("hidden", q30Out);
+        document.getElementById("q30CountryWrap").classList.toggle("hidden", !q30Out);
+      }
+
+      function validateQ31VsQ32() {
+        const lD = parseInt(document.getElementById("q31Daughter").value || "0", 10) || 0;
+        const lS = parseInt(document.getElementById("q31Son").value || "0", 10) || 0;
+        const bD = parseInt(document.getElementById("q32Daughter").value || "0", 10) || 0;
+        const bS = parseInt(document.getElementById("q32Son").value || "0", 10) || 0;
+
+        if ((lD + lS) > (bD + bS)) {
+          showValidation("सत्यापन", "जीवित संख्या जन्म संख्या से अधिक नहीं हो सकती", "ठीक है", null, true);
+          return false;
+        }
+        return true;
+      }
+
+      function updateStep15And16Visibility() {
+        const cov = getRadio("q34CovidVac");
+        document.getElementById("q34PlaceWrap").classList.toggle("hidden", cov !== "हाँ");
+        document.getElementById("q34IndiaWrap").classList.toggle("hidden", getRadio("q34VacPlace") !== "भारत में");
+
+        const mob = getRadio("q36HasMobile");
+        document.getElementById("q36MobileInputsWrap").classList.toggle("hidden", mob !== "हाँ");
+
+        document.getElementById("q37AadhaarInput").classList.toggle("hidden", !document.getElementById("q37HasAadhaar").checked);
+        document.getElementById("q38VoterInput").classList.toggle("hidden", !document.getElementById("q38HasVoter").checked);
+        document.getElementById("q39PassportInput").classList.toggle("hidden", !document.getElementById("q39HasPassport").checked);
+      }
+
+      function loadQ7FormFromData(d) {
+        const data = d || {};
+        document.getElementById("q7SpouseInput").value = data.q7Spouse || "";
+        document.getElementById("q8Nationality").value = data.q8Nationality || "भारतीय";
+        setRadio("q9Religion", data.q9Religion || "");
+        document.getElementById("q9OtherInput").value = data.q9Other || "";
+        document.getElementById("q9OtherInput").classList.toggle("hidden", data.q9Religion !== "अन्य");
+
+        setRadio("q10aSc", data.q10aSc || "");
+        document.getElementById("q10aScName").value = data.q10aScName || "";
+        setRadio("q10bSt", data.q10bSt || "");
+        document.getElementById("q10bStName").value = data.q10bStName || "";
+        document.getElementById("q10cCasteName").value = data.q10cCasteName || "";
+        document.getElementById("q10cRefused").checked = Boolean(data.q10cRefused);
+        document.getElementById("q10cNoCaste").checked = Boolean(data.q10cNoCaste);
+        document.getElementById("q10cCasteName").disabled = Boolean(data.q10cRefused || data.q10cNoCaste);
+        updateQ10Visibility();
+
+        document.getElementById("q11IsMember").checked = Boolean(data.q11IsMember);
+        document.getElementById("q11NameInput").classList.toggle("hidden", Boolean(data.q11IsMember));
+        document.getElementById("q11NameSelectWrap").classList.toggle("hidden", !Boolean(data.q11IsMember));
+        if (data.q11IsMember) {
+          document.getElementById("q11NameSelect").value = data.q11Name || "";
+        } else {
+          document.getElementById("q11NameInput").value = data.q11Name || "";
+        }
+        document.getElementById("q11DD").value = data.q11DD || "";
+        document.getElementById("q11MM").value = data.q11MM || "";
+        document.getElementById("q11YYYY").value = data.q11YYYY || "";
+        setRadio("q11BirthPlace", data.q11BirthPlace || "भारत में");
+        document.getElementById("q11IndiaWrap").classList.toggle("hidden", (data.q11BirthPlace || "भारत में") !== "भारत में");
+        document.getElementById("q11StateInput").value = data.q11State || "";
+        document.getElementById("q11DistrictInput").value = data.q11District || "";
+        document.getElementById("q11VillageInput").value = data.q11Village || "";
+        document.getElementById("q11ReligionSelect").value = data.q11Religion || "";
+
+        document.getElementById("q12IsMember").checked = Boolean(data.q12IsMember);
+        document.getElementById("q12NameInput").classList.toggle("hidden", Boolean(data.q12IsMember));
+        document.getElementById("q12NameSelectWrap").classList.toggle("hidden", !Boolean(data.q12IsMember));
+        if (data.q12IsMember) {
+          document.getElementById("q12NameSelect").value = data.q12Name || "";
+        } else {
+          document.getElementById("q12NameInput").value = data.q12Name || "";
+        }
+        document.getElementById("q12DD").value = data.q12DD || "";
+        document.getElementById("q12MM").value = data.q12MM || "";
+        document.getElementById("q12YYYY").value = data.q12YYYY || "";
+        setRadio("q12BirthPlace", data.q12BirthPlace || "भारत में");
+        document.getElementById("q12IndiaWrap").classList.toggle("hidden", (data.q12BirthPlace || "भारत में") !== "भारत में");
+        document.getElementById("q12StateInput").value = data.q12State || "";
+        document.getElementById("q12DistrictInput").value = data.q12District || "";
+        document.getElementById("q12VillageInput").value = data.q12Village || "";
+        document.getElementById("q12ReligionSelect").value = data.q12Religion || "";
+
+        setRadio("q13aHasDis", data.q13aHasDis || "");
+        q13SelectedDisabilities = Array.isArray(data.q13bTypes) ? data.q13bTypes.slice(0, 3) : [];
+        document.getElementById("q13bWrap").classList.toggle("hidden", data.q13aHasDis !== "हाँ");
+        document.getElementById("q13bOpenBtn").textContent = q13SelectedDisabilities.length
+          ? q13SelectedDisabilities.join(", ")
+          : "चुनें";
+
+        document.getElementById("q14aMotherTongue").value = data.q14aMotherTongue || "";
+        document.getElementById("q14OtherLangsWrap").classList.toggle("hidden", !data.q14aMotherTongue);
+        document.getElementById("q14bLang1").value = data.q14bLang1 || "";
+        document.getElementById("q14cLang2").value = data.q14cLang2 || "";
+
+        setRadio("q15aLit", data.q15aLit || "");
+        setRadio("q15bDig", data.q15bDig || "");
+        setRadio("q16Attend", data.q16Attend || "");
+        updateQ16Options(data.q16Attend || "", data.q16Detail || "");
+        document.getElementById("q17aLevel").value = data.q17aLevel || "";
+        document.getElementById("q17ClassSelect").value = data.q17Class || "";
+        const savedStreams = Array.isArray(data.q17bStreams) ? data.q17bStreams : [];
+        document.querySelectorAll('input[name="q17bStream"]').forEach((cb) => {
+          cb.checked = savedStreams.includes(cb.value);
+        });
+        updateEducationVisibility();
+
+        setRadio("q18Worked", data.q18Worked || "");
+        setRadio("q18WorkerType", (data.q18WorkerCode && data.q18WorkerCode !== "4") ? data.q18WorkerCode : "");
+        document.getElementById("q19CategorySelect").value = data.q19Category || "";
+        document.getElementById("q20OccupationInput").value = data.q20Occupation || "";
+        document.getElementById("q21IndustryInput").value = data.q21Industry || "";
+        setRadio("q22Class", data.q22Class || "");
+        document.getElementById("q23NonEconSelect").value = data.q23NonEcon || "";
+        setRadio("q24Seeking", data.q24Seeking || "");
+        setRadio("q24SeekingType", data.q24SeekingType || "");
+        document.getElementById("q25DistanceInput").value = data.q25Distance || "";
+        document.getElementById("q25HoursInput").value = data.q25Hours || "";
+        document.getElementById("q25MinutesInput").value = data.q25Minutes || "";
+        document.getElementById("q25ModeSelect").value = data.q25Mode || "";
+        updateEconomicVisibility();
+
+        document.getElementById("q26OutsideVillage").checked = Boolean(data.q26OutsideVillage);
+        setRadio("q26BirthPlace", data.q26BirthPlace || "भारत में");
+        document.getElementById("q26StateInput").value = data.q26State || "";
+        document.getElementById("q26DistrictInput").value = data.q26District || "";
+        document.getElementById("q26VillageInput").value = data.q26Village || "";
+
+        document.getElementById("q27Migrated").checked = Boolean(data.q27Migrated);
+        setRadio("q27aPlace", data.q27aPlace || "भारत में");
+        document.getElementById("q27aStateInput").value = data.q27aState || "";
+        document.getElementById("q27aDistrictInput").value = data.q27aDistrict || "";
+        document.getElementById("q27aVillageInput").value = data.q27aVillage || "";
+        setRadio("q27bArea", data.q27bArea || "");
+        document.getElementById("q28ReasonSelect").value = data.q28Reason || "";
+        document.getElementById("q29DurationInput").value = data.q29Duration || "";
+
+        document.getElementById("q30SameAsCurrent").checked = data.q30SameAsCurrent !== false;
+        document.getElementById("q30OutsideIndia").checked = Boolean(data.q30OutsideIndia);
+        document.getElementById("q30StateInput").value = data.q30State || "";
+        document.getElementById("q30DistrictInput").value = data.q30District || "";
+        document.getElementById("q30VillageInput").value = data.q30Village || "";
+        document.getElementById("q30HouseMohallaInput").value = data.q30HouseMohalla || "";
+        document.getElementById("q30CountryInput").value = data.q30Country || "";
+        updateMigrationVisibility();
+
+        document.getElementById("q31Daughter").value = data.q31Daughter || "";
+        document.getElementById("q31Son").value = data.q31Son || "";
+        document.getElementById("q32Daughter").value = data.q32Daughter || "";
+        document.getElementById("q32Son").value = data.q32Son || "";
+        document.getElementById("q33Daughter").value = data.q33Daughter || "";
+        document.getElementById("q33Son").value = data.q33Son || "";
+
+        setRadio("q34CovidVac", data.q34CovidVac || "");
+        setRadio("q34VacPlace", data.q34VacPlace || "भारत में");
+        document.getElementById("q34StateInput").value = data.q34State || "";
+        document.getElementById("q34DistrictInput").value = data.q34District || "";
+        document.getElementById("q35BankAccounts").value = data.q35BankAccounts || "";
+        setRadio("q36HasMobile", data.q36HasMobile || "");
+        document.getElementById("q36Mobile1").value = data.q36Mobile1 || "";
+        document.getElementById("q36Mobile2").value = data.q36Mobile2 || "";
+
+        document.getElementById("q37HasAadhaar").checked = Boolean(data.q37HasAadhaar);
+        document.getElementById("q37AadhaarInput").value = data.q37Aadhaar || "";
+        document.getElementById("q38HasVoter").checked = Boolean(data.q38HasVoter);
+        document.getElementById("q38VoterInput").value = data.q38Voter || "";
+        document.getElementById("q39HasPassport").checked = Boolean(data.q39HasPassport);
+        document.getElementById("q39PassportInput").value = data.q39Passport || "";
+        document.getElementById("q40HasDL").checked = Boolean(data.q40HasDL);
+        updateStep15And16Visibility();
+      }
+
       function collectQ7FormData() {
         const q11IsMem = document.getElementById("q11IsMember").checked;
         const q12IsMem = document.getElementById("q12IsMember").checked;
